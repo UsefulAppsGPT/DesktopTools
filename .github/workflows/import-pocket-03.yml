@@ -15,7 +15,6 @@ jobs:
         run: |
           set -euo pipefail
           test ! -e CameraKit/AndroidPocket
-          test ! -e .github/workflows/pocket-debug.yml
           sha256sum -c <<'CHECKSUM'
           e94e47c076217c600626e3c4c1a5bc878a4d53285605aa3b0fd958a48ea4f2a9  CameraKit_Pocket_0_3_Android.zip
           CHECKSUM
@@ -30,13 +29,14 @@ jobs:
               for item in entries:
                   assert not stat.S_ISLNK(item.external_attr >> 16)
                   name = item.filename
-                  dst = pathlib.Path(name) if name == workflow else pathlib.Path('CameraKit/AndroidPocket', name)
+                  if name == workflow: continue
+                  dst = pathlib.Path('CameraKit/AndroidPocket', name)
                   dst.parent.mkdir(parents=True, exist_ok=True)
                   dst.write_bytes(archive.read(item))
           PY
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -- CameraKit/AndroidPocket .github/workflows/pocket-debug.yml
-          git rm -- CameraKit_Pocket_0_3_Android.zip .github/workflows/import-pocket-03.yml
-          git commit -m 'Add CameraKit Pocket 0.3 Android source and test workflow'
+          git add -- CameraKit/AndroidPocket
+          git rm -- CameraKit_Pocket_0_3_Android.zip
+          git commit -m 'Add CameraKit Pocket 0.3 Android source'
           git push origin HEAD:refs/heads/main
