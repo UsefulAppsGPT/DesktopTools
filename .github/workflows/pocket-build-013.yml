@@ -31,6 +31,12 @@ jobs:
                   assert p.resolve().is_relative_to(dest)
                   p.parent.mkdir(parents=True, exist_ok=True)
                   p.write_bytes(z.read(e))
+          java = dest / "app/src/main/java/cz/desktoptools/pocket/CompatibilityExport.java"
+          code = java.read_text(encoding="utf-8")
+          before = '.setClipData(ClipData.newRawUri("Compatible copy",u)).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);'
+          after = '.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);i.setClipData(ClipData.newRawUri("Compatible copy",u));'
+          assert code.count(before) == 1
+          java.write_text(code.replace(before, after), encoding="utf-8")
           PY
       - uses: actions/setup-java@v4
         with:
