@@ -1,0 +1,75 @@
+name: CameraKit Pocket 0.13-dev verification
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Extract verified 0.13-dev source
+        run: |
+          python3 - <<'PY'
+          import hashlib, pathlib, re, stat, zipfile
+          archive = pathlib.Path('CameraKit_Pocket_0_13_dev_Android.zip')
+          assert hashlib.sha256(archive.read_bytes()).hexdigest() == '2dad16bc3d66d6f1ebe21bb4d8fa602ed8d951e0cf02ff0d28d6f3405517a105'
+          dest = pathlib.Path('pocket-013-build').resolve()
+          assert not dest.exists()
+          literal = {'README.md','PODPIS_A_AKTUALIZACE.md','TEST_NA_MOTOROLE.md','UPDATER_KONTRAKT.md','settings.gradle','build.gradle','gradle.properties','app/build.gradle','app/src/main/AndroidManifest.xml'}
+          with zipfile.ZipFile(archive) as z:
+              entries = [e for e in z.infolist() if e.filename != '.github/workflows/pocket-debug.yml']
+              assert len(entries) == len({e.filename for e in entries}) == 52
+              for e in entries:
+                  n = e.filename
+                  assert n in literal or re.fullmatch(r'(tests/[A-Za-z]+Test[.]java|app/src/main/java/cz/desktoptools/pocket/[A-Za-z]+[.]java|app/src/main/res/(drawable|layout|values|xml)/[a-z_]+[.]xml)',n), n
+                  assert not stat.S_ISLNK(e.external_attr >> 16) and e.file_size < 500000
+                  p = dest / n
+                  assert p.resolve().is_relative_to(dest)
+                  p.parent.mkdir(parents=True, exist_ok=True)
+                  p.write_bytes(z.read(e))
+          PY
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;34.0.0 build-tools;35.0.0'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Verify configured Android tools
+        run: sdkmanager --version
+      - name: Run all 13 Java test suites
+        working-directory: pocket-013-build
+        run: |
+          set -euo pipefail
+          dest="$RUNNER_TEMP/pocket-tests"
+          mkdir -p "$dest"
+          src=app/src/main/java/cz/desktoptools/pocket
+          javac --release 17 -d "$dest" "$src"/{ArchiveRules,BatchRules,CableRules,LibraryTools,PocketTools,ResumeRules,SmartRules,TransferBatch,TransferLinks,UpdateRules,UploadOutcome,UploadProtocol,VideoMetadata}.java tests/*Test.java
+          for test in tests/*Test.java; do
+            java -cp "$dest" "$(basename "$test" .java)"
+          done
+      - name: Build debug APK and lint
+        working-directory: pocket-013-build
+        run: gradle --no-daemon --stacktrace :app:assembleDebug :app:lintDebug
+      - name: Verify signature and APK checksum
+        run: |
+          set -euo pipefail
+          apk=pocket-013-build/app/build/outputs/apk/debug/app-debug.apk
+          test -s "$apk"
+          sdk_root="$ANDROID_HOME"
+          "$sdk_root/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$apk" | tee -a "$GITHUB_STEP_SUMMARY"
+          sha256sum "$apk" | tee -a "$GITHUB_STEP_SUMMARY"
+          cp "$apk" "$RUNNER_TEMP/CameraKit-Pocket-0.13-dev.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CameraKit-Pocket-0.13-dev
+          path: ${{ runner.temp }}/CameraKit-Pocket-0.13-dev.apk
+          if-no-files-found: error
+          retention-days: 7
