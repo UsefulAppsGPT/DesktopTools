@@ -1,0 +1,28 @@
+name: Initial DesktopTools import
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/check.yml']
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Import reviewed public files
+        run: |
+          set -euo pipefail
+          test -f DesktopTools-bootstrap.zip || exit 0
+          echo 'fd69d7df41670b55e9466a4ae06ecace6e2b347113200b94a06591b943ee50f5  DesktopTools-bootstrap.zip' | sha256sum -c -
+          unzip -q DesktopTools-bootstrap.zip
+          bash -n tools/publish.sh
+          python3 -m unittest discover -s tests -q
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- .gitattributes .gitignore README.md CameraKit DesktopKit ScreenOff docs keys tests tools
+          git rm -- DesktopTools-bootstrap.zip
+          git commit -m 'Add DesktopTools distribution and signed update feeds'
+          git push origin HEAD:main
