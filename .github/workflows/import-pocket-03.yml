@@ -1,0 +1,42 @@
+name: Import CameraKit Pocket 0.3 source
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  import:
+    if: github.repository == 'UsefulAppsGPT/DesktopTools' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Import verified source without executing it
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e CameraKit/AndroidPocket
+          test ! -e .github/workflows/pocket-debug.yml
+          sha256sum -c <<'CHECKSUM'
+          e94e47c076217c600626e3c4c1a5bc878a4d53285605aa3b0fd958a48ea4f2a9  CameraKit_Pocket_0_3_Android.zip
+          CHECKSUM
+          python3 - <<'PY'
+          import pathlib, stat, zipfile
+          workflow = '.github/workflows/pocket-debug.yml'
+          prefix = 'app/src/main/java/cz/desktoptools/pocket/'
+          expected = sorted([workflow, 'README.md', 'app/build.gradle', 'app/src/main/AndroidManifest.xml', 'app/src/main/res/values/styles.xml', 'app/src/main/res/drawable/pocket_icon.xml', 'build.gradle', 'settings.gradle', 'tests/TransferBatchTest.java', 'tests/TransferLinksTest.java'] + [prefix + f for f in ('MainActivity.java', 'TransferBatch.java', 'TransferLinks.java')])
+          with zipfile.ZipFile('CameraKit_Pocket_0_3_Android.zip') as archive:
+              entries = [item for item in archive.infolist() if not item.is_dir()]
+              assert sorted(item.filename for item in entries) == expected and archive.testzip() is None
+              for item in entries:
+                  assert not stat.S_ISLNK(item.external_attr >> 16)
+                  name = item.filename
+                  dst = pathlib.Path(name) if name == workflow else pathlib.Path('CameraKit/AndroidPocket', name)
+                  dst.parent.mkdir(parents=True, exist_ok=True)
+                  dst.write_bytes(archive.read(item))
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- CameraKit/AndroidPocket .github/workflows/pocket-debug.yml
+          git rm -- CameraKit_Pocket_0_3_Android.zip .github/workflows/import-pocket-03.yml
+          git commit -m 'Add CameraKit Pocket 0.3 Android source and test workflow'
+          git push origin HEAD:refs/heads/main
