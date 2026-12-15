@@ -1,0 +1,4 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/widget_root" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center_vertical" android:padding="16dp" android:background="#30243F">
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="CameraKit" android:textStyle="bold" android:textSize="20sp" android:textColor="#F2ECFF"/>
+    <TextView android:id="@+id/widget_count" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Otevřít videotéku" android:textSize="14sp" android:textColor="#D0BFFF"/>
+</LinearLayout>

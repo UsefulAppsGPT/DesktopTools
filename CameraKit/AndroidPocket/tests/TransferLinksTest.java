@@ -19,6 +19,16 @@ public class TransferLinksTest {
  eq(TransferLinks.youtube("https://youtube.com.evil/watch?v=abcdefghijk"),"");
  eq(TransferLinks.youtube("https://youtube.com/watch?v=abcdefghijk&v=12345678901"),"");
  eq(TransferLinks.youtube("https://youtu.be/abc"),"");
+ String id="01234567-89ab-7cde-8123-456789abcdef";
+ String mobile="https://swisstransfer.infomaniak.com/dl/"+id;
+ eq(TransferLinks.swiss(mobile),mobile);
+ eq(TransferLinks.swiss("  "+mobile+"/  "),mobile);
+ eq(TransferLinks.swiss("HTTPS://SWISSTRANSFER.INFOMANIAK.COM/dl/"+id),mobile);
+ eq(TransferLinks.swiss("https://www.swisstransfer.com/dl/"+id),"https://www.swisstransfer.com/dl/"+id);
+ eq(TransferLinks.fromText("Soubor: ("+mobile+")."),List.of(mobile));
+ eq(TransferLinks.fromText(mobile+"\n"+mobile),List.of(mobile));
+ eq(TransferLinks.fromText(link+"\n"+mobile),List.of(link,mobile));
+ for(String bad:new String[]{"https://swisstransfer.infomaniak.com.evil.example/dl/"+id,"https://evil@swisstransfer.infomaniak.com/dl/"+id,"https://swisstransfer.infomaniak.com@evil.example/dl/"+id,"https://swisstransfer.infomaniak.com:443/dl/"+id,"http://swisstransfer.infomaniak.com/dl/"+id,"https://infomaniak.com/dl/"+id,"https://swisstransfer.infomaniak.com/dl/","https://swisstransfer.infomaniak.com/dl/%2Fa","https://swisstransfer.infomaniak.com/dl/../a",mobile+"?x=1",mobile+"#x",mobile+"/extra","https://swisstransfer.infomaniak.com/d/"+id})eq(TransferLinks.swiss(bad),"");
  System.out.println(n+" link validation checks passed");
  }
 }

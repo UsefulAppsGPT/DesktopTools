@@ -1,0 +1,15 @@
+> Historická dokumentace 0.13-dev. Aktuální postup a rozsah změn: [SECURITY_REPORT.md](SECURITY_REPORT.md). Interní stahování a instalace APK jsou odstraněny; starý instalační postup neplatí.
+
+# Pocket: návrh stabilního aktualizačního kanálu (0.10-dev)
+
+Tento kontrakt je nový návrh pro Dota, nikoli potvrzení, že endpoint existuje. Neměnit kanály Windows ani stávající release. Před publikováním otestovat oddělenou větev a odsouhlasit skutečné podepsané vydání.
+
+- Pevná adresa HTTPS: `https://raw.githubusercontent.com/UsefulAppsGPT/DesktopTools/main/updates/pocket/stable.json` (pokud má repo jinou větev nebo strukturu, je potřeba sladit zdrojový kód před vydáním).
+- `schemaVersion`: celé číslo 1; `app`: řetězec `cz.desktoptools.pocket`; `channel`: `stable`; `release`: objekt obsahující `version` (číselné 1.0 nebo 1.0.1 bez suffixu, shodné s APK versionName), `versionCode` (kladné celé číslo do 2100000000, vyšší než instalované), `url` (přesně `https://github.com/UsefulAppsGPT/DesktopTools/releases/download/Pocket-v<VERSION>/CameraKit-Pocket.apk`), `sizeBytes` (1 až 104857600), `sha256` (64 hex znaků z reálného APK), `changes` (volitelný seznam textů).
+- Nezakládat živý feed s maketou, falešným hashem nebo odkazem. Publikovat až poté, co skutečné release APK existuje, bylo lokálně podepsáno vlastníkem a apksigner ověřil podpis. Velikost a hash vypočítat ze skutečného souboru po podpisu. GitHub feed aktualizovat až po ověření stažitelnosti assetu.
+- Dlouhodobý APK klíč vytvořit a držet pouze u vlastníka. Neposílat heslo ani klíč do chatu či Dota. Debug APK není pro aktualizační kanál přípustné. Nové APK musí mít stejnou sadu certifikátů jako instalované; rotace klíče není implementována. Pokud je starý debug klíč nedostupný, je nutný jednorázový přechod po záloze. Po změně podpisu nastavit nový Android OAuth klient se SHA-1 skutečného certifikátu.
+- Feed není sám o sobě podepsaný: TLS a kontrolní součet nejsou podpis. Kód APK je svázán s neměnným podpisovým certifikátem instalované aplikace; systémový instalátor provede finální ověření kryptografického podpisu. Útočník s přístupem k repozitáři může například falšovat changelog nebo blokovat aktualizace, ale nemá být schopen instalovat cizí APK bez odpovídajícího podpisu. Nezavádět tichou instalaci, neobcházet Android ani Play Protect. Samostatný podpis manifestu lze přidat po bezpečném předání veřejného klíče; Windows Ed25519 manifest se nemění.
+- Experimentální build 0.12-dev má versionCode 13. První stabilní vydání může použít např. versionName 1.0 a versionCode vyšší než všechny dosavadní distribuované buildy. Uvedené hodnoty jsou příklad, ne existující vydání. Android běžně nepovolí downgrade. Záloha katalogu zůstává nezbytná.
+
+## Co Dot může udělat nyní
+Sestavit debug APK na oddělené větvi pomocí skutečně funkčního workflow, doplnit UpdateRulesTest a ostatní testy, ověřit lint a instalaci. Nezavádět podpisová tajemství ani nevydávat debug jako stabilní. Předat logy a odkaz na artefakt, veřejný SHA-1 certifikátu a SHA-256 APK. Teprve po skutečném podpisu a testu aktualizace připravit feed podle tohoto kontraktu.
