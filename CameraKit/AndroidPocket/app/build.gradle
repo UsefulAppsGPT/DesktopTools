@@ -6,8 +6,18 @@ android {
         applicationId 'cz.desktoptools.pocket'
         minSdk 26
         targetSdk 35
-        versionCode 3
-        versionName '0.3-dev'
+        versionCode 15
+        versionName '0.13.1'
     }
+    buildTypes { release { debuggable false; minifyEnabled false } }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+
+dependencies { implementation "com.google.android.gms:play-services-auth:22.0.0"; implementation "androidx.core:core:1.13.1"; implementation "androidx.media3:media3-transformer:1.5.1"; implementation "com.google.zxing:core:3.5.3" }
+dependencies {
+    constraints {
+        implementation("com.google.guava:guava:33.7.2-android") {
+            because("Fix GHSA-xxph-c9ww-hj94 in the Media3 runtime dependency")
+        }
+    }
 }
