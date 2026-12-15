@@ -1,0 +1,14 @@
+45 link validation checks passed
+13 batch size checks passed
+32 upload protocol checks passed
+VideoMetadata: 23 checks passed
+LibraryTools: 31 checks passed
+PocketTools: 18 checks passed
+UploadOutcome: 23 checks passed
+UpdateRules: 44 checks passed
+SmartRules: 30 checks passed
+CableRules: 23 checks passed
+14 archive checks passed
+8 resume checks passed
+12 batch queue checks passed
+Security source checks passed (not merged manifest or APK).
