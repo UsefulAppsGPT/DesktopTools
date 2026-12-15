@@ -4,19 +4,21 @@ import java.net.URI;
 import java.util.*;
 import java.util.regex.*;
 
-/** No network access. Accept only canonical SwissTransfer download links. */
+/** No network access. Accept legacy web and current Infomaniak download links. */
 public final class TransferLinks {
     private static final Pattern URL=Pattern.compile("https://[^\\s<>\\\"']+",Pattern.CASE_INSENSITIVE);
-    private static final Pattern PATH=Pattern.compile("/d/[A-Za-z0-9_-]{1,200}/?");
+    private static final Pattern PATH=Pattern.compile("/d(?:l)?/[A-Za-z0-9_-]{1,200}/?");
     public static String swiss(String raw){
         if(raw==null||raw.length()>2048)return "";
         try{
             URI u=new URI(raw.trim()); String h=u.getHost();
             if(!"https".equalsIgnoreCase(u.getScheme())||h==null||u.getRawUserInfo()!=null||u.getPort()!=-1||u.getRawQuery()!=null||u.getRawFragment()!=null)return "";
-            if(!h.equalsIgnoreCase("swisstransfer.com")&&!h.equalsIgnoreCase("www.swisstransfer.com"))return "";
+            boolean mobile=h.equalsIgnoreCase("swisstransfer.infomaniak.com");
+            if(!mobile&&!h.equalsIgnoreCase("swisstransfer.com")&&!h.equalsIgnoreCase("www.swisstransfer.com"))return "";
             if(u.getRawPath()==null||!PATH.matcher(u.getRawPath()).matches())return "";
             String path=u.getRawPath(); if(path.endsWith("/"))path=path.substring(0,path.length()-1);
-            return "https://www.swisstransfer.com"+path;
+            if(mobile&&!path.startsWith("/dl/"))return "";
+            return (mobile?"https://swisstransfer.infomaniak.com":"https://www.swisstransfer.com")+path;
         }catch(Exception e){return "";}
     }
     public static String youtube(String raw){
