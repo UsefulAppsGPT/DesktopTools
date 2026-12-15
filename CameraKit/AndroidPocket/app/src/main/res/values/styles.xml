@@ -7,4 +7,14 @@
         <item name="android:navigationBarColor">#15121D</item>
         <item name="android:windowLightStatusBar">false</item>
     </style>
+    <style name="PocketLightBase" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:colorAccent">#62409B</item>
+        <item name="android:windowBackground">#F5F2FA</item>
+        <item name="android:statusBarColor">#F5F2FA</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+    <style name="PocketLightTheme" parent="@style/PocketLightBase">
+        <item name="android:navigationBarColor">#15121D</item>
+    </style>
 </resources>
