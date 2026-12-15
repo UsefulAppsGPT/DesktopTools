@@ -1,4 +1,4 @@
-# CameraKit Pocket 0.13.1 Security Edition
+# CameraKit Pocket 0.13.2 Liquid Glass (vývojová varianta)
 
 Aktuální změny, omezení, testy a postup sestavení: [SECURITY_REPORT.md](SECURITY_REPORT.md). Níže jsou historické poznámky k 0.13-dev; instalační funkce již byly odstraněny.
 
